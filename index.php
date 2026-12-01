@@ -11,7 +11,7 @@ if (!isset($_SESSION['status']) || $_SESSION['status'] !== 'login') {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - <?php $appname ?></title>
+  <title><?= $appname; ?></title>
 
   <!-- SEO Optimization -->
   <meta name="description" content="Spark Admin - Premium Bootstrap 5 Admin Dashboard Template">
@@ -29,7 +29,18 @@ if (!isset($_SESSION['status']) || $_SESSION['status'] !== 'login') {
   <!-- Main Design System & Custom Stylesheet -->
   <link rel="stylesheet" href="assets/css/main.css">
 </head>
-
+<style>
+  .btn-primary {
+    background-color: var(--brand-lime);
+    border-color: var(--brand-lime);
+  }
+  .btn-primary:hover {
+    background-color: #536719;
+    color: white;
+    text-decoration: none;
+    border-color: #536719;
+  }
+</style>
 <body>
   <?php include('sidebar.php') ?>
 
