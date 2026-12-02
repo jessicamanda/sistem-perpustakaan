@@ -7,7 +7,7 @@ Sistem Perpustakaan berbasis PHP native yang menampilkan dashboard perpustakaan 
 - Login dengan sesi PHP
 - Dashboard perpustakaan
 - Menu Data User
-- Menu Data Buku
+- CRUD Data Buku (tambah, ubah, hapus, dan cari)
 - Menu Peminjaman
 - Menu Pengembalian
 - Menu Laporan Peminjaman
@@ -74,7 +74,6 @@ sistem-perpus/
 ├── data-user.php
 ├── index.php
 ├── koneksi.php
-├── laporan-peminjaman.php
 ├── login.php
 ├── logout.php
 ├── peminjaman.php
