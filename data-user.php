@@ -21,6 +21,28 @@ if ($search !== '') {
     );
 }
 ?>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Data User</h4>
+</div>
+<div class="card shadow-sm p-3 mb-3">
+    <form method="get" action="index.php">
+        <input type="hidden" name="page" value="data-user">
+        <div class="row g-2">
+            <div class="col-md-10">
+                <input type="text" class="form-control" name="search"
+                    placeholder="Cari user berdasarkan nama, program studi, kelas, atau NRP"
+                    value="<?= htmlspecialchars($search) ?>">
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-search"></i>
+                </button>
+                <a href="index.php?page=data-user" class="btn btn-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+</div>
+
 <div class="table-card-custom">
     <div class="table-responsive">
         <table class="table-custom">
