@@ -7,20 +7,21 @@ function redirectBookPage()
 }
 
 if (isset($_POST['add_book'])) {
+    $code = strtoupper(trim($_POST['book_code'] ?? ''));
     $title = trim($_POST['book_title'] ?? '');
     $author = trim($_POST['book_author'] ?? '');
     $category = trim($_POST['book_category'] ?? '');
     $year = (int) ($_POST['book_year'] ?? 0);
     $stock = (int) ($_POST['book_stock'] ?? 0);
 
-    if ($title === '' || $author === '' || $category === '' || $stock < 0) {
+    if ($code === '' || $title === '' || $author === '' || $category === '' || $stock < 0) {
         $_SESSION['book_message'] = 'Semua data buku wajib diisi dengan benar.';
         $_SESSION['book_message_type'] = 'danger';
     } else {
         $stmt = $con->prepare(
-            "INSERT INTO buku (judul, penulis, kategori, tahun_terbit, stok) VALUES (?, ?, ?, ?, ?)"
+            "INSERT INTO buku (kode_buku, judul, penulis, kategori, tahun_terbit, stok) VALUES (?, ?, ?, ?, ?, ?)"
         );
-        $stmt->bind_param("sssii", $title, $author, $category, $year, $stock);
+        $stmt->bind_param("ssssii", $code, $title, $author, $category, $year, $stock);
 
         if ($stmt->execute()) {
             $_SESSION['book_message'] = 'Buku berhasil ditambahkan.';
@@ -37,20 +38,21 @@ if (isset($_POST['add_book'])) {
 
 if (isset($_POST['update_book'])) {
     $id = (int) ($_POST['book_id'] ?? 0);
+    $code = strtoupper(trim($_POST['book_code'] ?? ''));
     $title = trim($_POST['book_title'] ?? '');
     $author = trim($_POST['book_author'] ?? '');
     $category = trim($_POST['book_category'] ?? '');
     $year = (int) ($_POST['book_year'] ?? 0);
     $stock = (int) ($_POST['book_stock'] ?? 0);
 
-    if ($id <= 0 || $title === '' || $author === '' || $category === '' || $stock < 0) {
+    if ($id <= 0 || $code === '' || $title === '' || $author === '' || $category === '' || $stock < 0) {
         $_SESSION['book_message'] = 'Perubahan buku tidak valid.';
         $_SESSION['book_message_type'] = 'danger';
     } else {
         $stmt = $con->prepare(
-            "UPDATE buku SET judul = ?, penulis = ?, kategori = ?, tahun_terbit = ?, stok = ? WHERE id = ?"
+            "UPDATE buku SET kode_buku = ?, judul = ?, penulis = ?, kategori = ?, tahun_terbit = ?, stok = ? WHERE id = ?"
         );
-        $stmt->bind_param("sssiii", $title, $author, $category, $year, $stock, $id);
+        $stmt->bind_param("ssssiii", $code, $title, $author, $category, $year, $stock, $id);
 
         if ($stmt->execute()) {
             $_SESSION['book_message'] = 'Buku berhasil diperbarui.';
@@ -89,18 +91,18 @@ $search = trim($_GET['search'] ?? '');
 if ($search !== '') {
     $searchValue = '%' . $search . '%';
     $stmt = $con->prepare(
-        "SELECT id, judul, penulis, kategori, tahun_terbit, stok
+        "SELECT id, kode_buku, judul, penulis, kategori, tahun_terbit, stok
          FROM buku
-         WHERE judul LIKE ? OR penulis LIKE ? OR kategori LIKE ?
+         WHERE kode_buku LIKE ? OR judul LIKE ? OR penulis LIKE ? OR kategori LIKE ?
          ORDER BY judul ASC"
     );
-    $stmt->bind_param("sss", $searchValue, $searchValue, $searchValue);
+    $stmt->bind_param("ssss", $searchValue, $searchValue, $searchValue, $searchValue);
     $stmt->execute();
     $books = $stmt->get_result();
     $stmt->close();
 } else {
     $books = $con->query(
-        "SELECT id, judul, penulis, kategori, tahun_terbit, stok
+        "SELECT id, kode_buku, judul, penulis, kategori, tahun_terbit, stok
          FROM buku
          ORDER BY judul ASC"
     );
@@ -135,6 +137,11 @@ if ($search !== '') {
             <form method="post">
                 <div class="modal-body">
                     <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="add_code">Kode Buku</label>
+                            <input type="text" name="book_code" id="add_code" class="form-control"
+                                maxlength="50" placeholder="Contoh: BK-001" required>
+                        </div>
                         <div class="col-12">
                             <label class="form-label" for="add_title">Judul Buku</label>
                             <input type="text" name="book_title" id="add_title" class="form-control" maxlength="200" required>
@@ -177,6 +184,11 @@ if ($search !== '') {
                 <input type="hidden" name="book_id" id="edit_book_id">
                 <div class="modal-body">
                     <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="edit_code">Kode Buku</label>
+                            <input type="text" name="book_code" id="edit_code" class="form-control"
+                                maxlength="50" required>
+                        </div>
                         <div class="col-12">
                             <label class="form-label" for="edit_title">Judul Buku</label>
                             <input type="text" name="book_title" id="edit_title" class="form-control" maxlength="200" required>
@@ -235,7 +247,7 @@ if ($search !== '') {
         <div class="row g-2">
             <div class="col-md-10">
                 <input type="text" class="form-control" name="search"
-                    placeholder="Cari judul, penulis, atau kategori..."
+                    placeholder="Cari kode, judul, penulis, atau kategori..."
                     value="<?= htmlspecialchars($search) ?>">
             </div>
             <div class="col-md-2 d-flex gap-2">
@@ -254,6 +266,7 @@ if ($search !== '') {
             <thead>
                 <tr>
                     <th>No</th>
+                    <th>Kode Buku</th>
                     <th>Judul Buku</th>
                     <th>Penulis</th>
                     <th>Kategori</th>
@@ -266,12 +279,14 @@ if ($search !== '') {
                 <?php if ($books && $books->num_rows > 0): ?>
                     <?php $number = 1; ?>
                     <?php while ($book = $books->fetch_assoc()):
+                        $code = htmlspecialchars($book['kode_buku']);
                         $title = htmlspecialchars($book['judul']);
                         $author = htmlspecialchars($book['penulis']);
                         $category = htmlspecialchars($book['kategori']);
                     ?>
                         <tr>
                             <td><?= $number++ ?></td>
+                            <td><strong><?= $code ?></strong></td>
                             <td><?= $title ?></td>
                             <td><?= $author ?></td>
                             <td><?= $category ?></td>
@@ -284,6 +299,7 @@ if ($search !== '') {
                                         data-bs-toggle="modal"
                                         data-bs-target="#editBookModal"
                                         data-id="<?= (int) $book['id'] ?>"
+                                        data-code="<?= $code ?>"
                                         data-title="<?= $title ?>"
                                         data-author="<?= $author ?>"
                                         data-category="<?= $category ?>"
@@ -305,7 +321,7 @@ if ($search !== '') {
                     <?php endwhile; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="7" class="text-center py-4">Belum ada data buku.</td>
+                        <td colspan="8" class="text-center py-4">Belum ada data buku.</td>
                     </tr>
                 <?php endif; ?>
             </tbody>
@@ -319,6 +335,7 @@ document.addEventListener('DOMContentLoaded', function () {
     editModal.addEventListener('show.bs.modal', function (event) {
         const button = event.relatedTarget;
         document.getElementById('edit_book_id').value = button.dataset.id;
+        document.getElementById('edit_code').value = button.dataset.code;
         document.getElementById('edit_title').value = button.dataset.title;
         document.getElementById('edit_author').value = button.dataset.author;
         document.getElementById('edit_category').value = button.dataset.category;
