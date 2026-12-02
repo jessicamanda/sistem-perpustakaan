@@ -18,7 +18,7 @@ if (!isset($_SESSION['status']) || $_SESSION['status'] !== 'login') {
   <meta name="author" content="Spark Admin Team">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="assets/images/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="assets/images/book.svg">
 
   <!-- Local Third-Party Libraries (100% Offline Compatible) -->
   <link rel="stylesheet" href="assets/libs/bootstrap/css/bootstrap.min.css">
