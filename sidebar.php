@@ -68,17 +68,6 @@
                         <span>Pengembalian</span>
                     </a>
                 </li>
-                <li class="sidebar-menu-item">
-                    <a href="index.php?page=laporan-peminjaman" aria-current="page" class="sidebar-menu-link 
-                    <?php if (isset($_GET['page'])) {
-                        if (htmlspecialchars($_GET['page']) == 'laporan-peminjaman') {
-                            echo "active";
-                        }
-                    } ?>">
-                        <i class="bi bi-journal-text"></i>
-                        <span>Laporan Peminjaman</span>
-                    </a>
-                </li>
             </ul>
         </div>
     </div>
