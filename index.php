@@ -52,8 +52,7 @@ if (!isset($_SESSION['status']) || $_SESSION['status'] !== 'login') {
       'data-user',
       'data-buku',
       'peminjaman',
-      'pengembalian',
-      'laporan-peminjaman'
+      'pengembalian'
     ];
 
     $page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
