@@ -187,13 +187,34 @@ if (isset($_POST['delete_borrow'])) {
     exit();
 }
 
+$search = trim($_GET['search'] ?? '');
+if ($search !== '') {
+    $searchValue = '%' . $search . '%';
+    $stmt = $con->prepare(
+        "SELECT id, nama_peminjam, program_studi, kelas, nrp, buku_id, judul_buku,
+        jumlah, tanggal_pinjam, tanggal_kembali, status
+         FROM peminjaman WHERE nama_peminjam LIKE ?
+            OR program_studi LIKE ?
+            OR kelas LIKE ?
+            OR nrp LIKE ?
+         ORDER BY tanggal_pinjam DESC, id DESC"
+    );
+    $stmt->bind_param("ssss", $searchValue, $searchValue, $searchValue, $searchValue);
+    $stmt->execute();
+    $borrowResult = $stmt->get_result();
+    $stmt->close();
+} else {
+    $books = $con->query(
+        "SELECT * FROM peminjaman GROUP BY nama_peminjam ORDER BY nama_peminjam DESC"
+    );
+    $borrowResult = $con->query(
+        "SELECT id, nama_peminjam, program_studi, kelas, nrp, buku_id, judul_buku,
+                jumlah, tanggal_pinjam, tanggal_kembali, status
+         FROM peminjaman
+         ORDER BY tanggal_pinjam DESC, id DESC"
+    );
+}
 $bookResult = $con->query("SELECT id, judul, kategori, stok, kode_buku FROM buku WHERE stok > 0 ORDER BY judul ASC");
-$borrowResult = $con->query(
-    "SELECT id, nama_peminjam, program_studi, kelas, nrp, buku_id, judul_buku,
-            jumlah, tanggal_pinjam, tanggal_kembali, status
-     FROM peminjaman
-     ORDER BY tanggal_pinjam DESC, id DESC"
-);
 ?>
 
 <?php if (isset($_GET['tambah-peminjaman'])): ?>
@@ -364,10 +385,31 @@ $borrowResult = $con->query(
         </div>
     </div>
 <?php else: ?>
-    <h4 class="mb-3">Data Peminjaman Buku</h4>
-    <a class="btn btn-primary mb-3 w-auto text-nowrap align-self-start" href="index.php?page=peminjaman&tambah-peminjaman">
-        <i class="bi bi-plus"></i> Tambah Peminjaman
-    </a>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Data Peminjaman</h4>
+        <button type="button" class="btn btn-sm btn-primary" href="index.php?page=peminjaman&tambah-peminjaman">
+            <i class="bi bi-plus-lg"></i> Tambah Peminjaman
+        </button>
+    </div>
+    <div class="card shadow-sm p-3 mb-3">
+        <form method="get" action="index.php">
+            <input type="hidden" name="page" value="peminjaman">
+            <div class="row g-2">
+                <div class="col-md-10">
+                    <input type="text" class="form-control" name="search"
+                        placeholder="Cari data peminjaman berdasarkan nama, program studi, kelas, atau NRP"
+                        value="<?= htmlspecialchars($search) ?>">
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <a href="index.php?page=peminjaman" class="btn btn-secondary">Reset</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
     <div class="table-card-custom">
         <div class="table-header-control">
             <strong>Daftar Buku yang Sedang Dipinjam</strong>
